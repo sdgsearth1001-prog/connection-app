@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Connection">
+<meta name="theme-color" content="#FAFAF7">
+<title>Connection — Visualization Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#FAFAF7;--warm:#3A2E28;--muted:#9A8878;--accent:#C8956C;
+  --font:'Cormorant Garamond',Georgia,serif;
+}
+body{font-family:var(--font);background:var(--cream);color:var(--warm);min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;}
+.screen{display:none;min-height:100vh;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* HOME */
+#home{padding:52px 20px 64px;max-width:480px;margin:0 auto;width:100%;}
+.home-eyebrow{font-size:12px;letter-spacing:4px;color:var(--muted);font-style:italic;margin-bottom:14px;text-align:center;}
+.home-title{font-size:32px;font-weight:300;line-height:1.3;margin-bottom:18px;text-align:center;}
+.home-title em{font-weight:400;}
+.home-divider{width:32px;height:1px;background:var(--accent);margin:0 auto 18px;}
+.home-sub{font-size:15px;color:var(--muted);line-height:1.8;font-style:italic;text-align:center;margin-bottom:32px;}
+
+/* AUDIO BAR */
+.audio-bar{
+  background:white;border-radius:20px;padding:16px 18px;
+  box-shadow:0 2px 16px rgba(0,0,0,0.06);margin-bottom:24px;
+}
+.audio-bar-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.audio-label{font-size:11px;letter-spacing:3px;color:var(--muted);}
+.audio-toggle{
+  width:44px;height:24px;border-radius:12px;border:none;cursor:pointer;
+  position:relative;transition:background 0.3s;
+  background:#DDD;
+}
+.audio-toggle.on{background:var(--accent);}
+.audio-toggle::after{
+  content:'';position:absolute;top:3px;left:3px;
+  width:18px;height:18px;border-radius:50%;background:white;
+  transition:transform 0.3s;box-shadow:0 1px 4px rgba(0,0,0,0.2);
+}
+.audio-toggle.on::after{transform:translateX(20px);}
+.bgm-btns{display:flex;gap:8px;}
+.bgm-btn{
+  flex:1;padding:8px 0;border-radius:50px;
+  border:1.5px solid #E0D8D0;background:white;
+  font-family:var(--font);font-size:12px;color:var(--muted);
+  cursor:pointer;transition:all 0.2s;
+}
+.bgm-btn.active{background:var(--accent);color:white;border-color:var(--accent);}
+
+/* NAV TABS */
+.nav-tabs{display:flex;gap:8px;margin-bottom:28px;background:white;border-radius:50px;padding:4px;box-shadow:0 2px 12px rgba(0,0,0,0.06);}
+.nav-tab{flex:1;padding:10px 0;border:none;border-radius:50px;font-family:var(--font);font-size:14px;cursor:pointer;transition:all 0.25s;background:transparent;color:var(--muted);}
+.nav-tab.active{background:var(--accent);color:white;}
+
+/* SCENE GRID */
+.scene-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.scene-card{border-radius:18px;padding:22px 16px;cursor:pointer;transition:transform 0.25s,box-shadow 0.25s;animation:fadeUp 0.5s ease both;}
+.scene-card:active{transform:translateY(-4px);box-shadow:0 14px 40px rgba(0,0,0,0.1);}
+.scene-emoji{font-size:26px;margin-bottom:10px;}
+.scene-title{font-size:16px;font-weight:600;margin-bottom:4px;line-height:1.3;}
+.scene-sub{font-size:12px;color:var(--muted);font-style:italic;line-height:1.5;margin-bottom:14px;}
+.scene-btns{display:flex;gap:6px;}
+.btn-vis,.btn-veo{flex:1;border-radius:50px;padding:8px 0;font-family:var(--font);font-size:12px;cursor:pointer;border:none;transition:transform 0.2s;}
+.btn-vis:active,.btn-veo:active{transform:scale(0.96);}
+
+/* BELIEFS */
+.belief-list{display:flex;flex-direction:column;gap:14px;}
+.belief-card{background:white;border-radius:18px;padding:24px;box-shadow:0 2px 16px rgba(0,0,0,0.05);animation:fadeUp 0.5s ease both;}
+.belief-old{font-size:13px;color:#C08888;text-decoration:line-through;margin-bottom:8px;font-style:italic;}
+.belief-arrow{font-size:18px;margin-bottom:8px;color:var(--accent);}
+.belief-new{font-size:18px;font-weight:400;line-height:1.4;font-style:italic;}
+.belief-session-btn{margin-top:14px;width:100%;padding:11px 0;border-radius:50px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font-family:var(--font);font-size:14px;cursor:pointer;transition:all 0.2s;}
+
+/* COUNTDOWN */
+.countdown-box{background:linear-gradient(135deg,#FFF3E8,#FFF8F0);border-radius:18px;padding:24px;text-align:center;margin-top:14px;box-shadow:0 2px 16px rgba(200,149,108,0.15);}
+.countdown-label{font-size:12px;letter-spacing:3px;color:var(--muted);margin-bottom:8px;}
+.countdown-days{font-size:56px;font-weight:300;color:var(--accent);line-height:1;margin-bottom:6px;}
+.countdown-sub{font-size:14px;color:var(--muted);font-style:italic;}
+.home-footer{text-align:center;margin-top:40px;font-size:13px;font-style:italic;color:#C8A890;letter-spacing:1px;}
+
+/* VISUALIZE */
+#visualize{align-items:center;justify-content:center;padding:32px 24px;position:relative;overflow:hidden;min-height:100vh;}
+.viz-topbar{position:absolute;top:24px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;}
+.back-btn{background:none;border:none;font-family:var(--font);font-size:14px;color:var(--muted);cursor:pointer;padding:8px;}
+.veo-btn{border-radius:50px;padding:7px 16px;font-family:var(--font);font-size:13px;cursor:pointer;transition:all 0.2s;}
+.progress-dots{position:absolute;top:30px;left:50%;transform:translateX(-50%);display:flex;gap:5px;}
+.dot{height:5px;border-radius:3px;background:#DDD;transition:all 0.3s;}
+.viz-content{max-width:320px;width:100%;text-align:center;}
+.breathing-circle{width:110px;height:110px;border-radius:50%;margin:0 auto 36px;display:flex;align-items:center;justify-content:center;font-size:40px;animation:breathe 4.5s ease-in-out infinite;}
+.script-text{font-size:20px;font-weight:300;font-style:italic;color:var(--warm);line-height:1.9;white-space:pre-line;min-height:110px;display:flex;align-items:center;justify-content:center;animation:fadeUp 0.5s ease both;}
+.script-gratitude{font-size:30px;letter-spacing:6px;min-height:110px;display:flex;align-items:center;justify-content:center;animation:fadeUp 0.5s ease both;}
+.next-btn{margin-top:44px;border:none;border-radius:50px;padding:14px 44px;font-family:var(--font);font-size:15px;letter-spacing:1px;color:white;cursor:pointer;animation:pulse 2.5s ease infinite;transition:transform 0.2s;}
+.next-btn:active{transform:scale(0.97);}
+.finish-label{font-size:14px;font-style:italic;color:var(--muted);margin-bottom:10px;}
+.another-btn{border:none;border-radius:50px;padding:13px 32px;font-family:var(--font);font-size:15px;color:white;cursor:pointer;transition:transform 0.2s;}
+.step-counter{position:absolute;bottom:24px;font-size:12px;font-style:italic;color:#B09080;}
+.particle{position:absolute;width:7px;height:7px;border-radius:50%;bottom:-8px;opacity:0;animation:floatUp 3.5s ease-out infinite;}
+
+/* NARRATION STATUS */
+.narration-status{
+  position:absolute;bottom:48px;
+  display:flex;align-items:center;gap:6px;
+  font-size:12px;color:var(--muted);font-style:italic;
+}
+.speaking-dots span{
+  display:inline-block;width:4px;height:4px;border-radius:50%;
+  background:var(--accent);margin:0 1px;
+  animation:speakPulse 1.2s ease infinite;
+}
+.speaking-dots span:nth-child(2){animation-delay:0.2s;}
+.speaking-dots span:nth-child(3){animation-delay:0.4s;}
+
+/* VEO3 */
+#veo3{padding:48px 20px 64px;max-width:480px;margin:0 auto;width:100%;}
+.veo-header{display:flex;align-items:center;gap:12px;margin-bottom:28px;}
+.scene-badge{border-radius:16px;padding:20px;display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+.badge-emoji{font-size:32px;}
+.badge-title{font-size:19px;font-weight:600;}
+.badge-sub{font-size:13px;font-style:italic;color:var(--muted);}
+.prompt-tabs{display:flex;gap:8px;margin-bottom:18px;}
+.prompt-tab{flex:1;border-radius:50px;padding:9px 0;font-family:var(--font);font-size:14px;cursor:pointer;transition:all 0.2s;border:1.5px solid #E0D8D0;background:white;color:var(--muted);}
+.prompt-tab.active{color:white;border-color:transparent;}
+.prompt-block{border-radius:16px;padding:20px;margin-bottom:12px;}
+.prompt-block-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.prompt-label{font-size:11px;letter-spacing:3px;color:#B09888;text-transform:uppercase;}
+.copy-btn{border-radius:50px;padding:5px 12px;display:flex;align-items:center;gap:5px;font-family:var(--font);font-size:12px;cursor:pointer;transition:all 0.2s;}
+.prompt-text{font-size:15px;color:#4A3E36;line-height:1.85;white-space:pre-wrap;}
+.meta-row{display:flex;gap:12px;margin-top:12px;}
+.meta-box{flex:1;border-radius:14px;padding:16px;}
+.meta-label{font-size:11px;letter-spacing:2px;color:#B09888;margin-bottom:6px;}
+.meta-val{font-size:18px;}
+.veo-tip{margin-top:28px;padding:20px;background:#F5F2EE;border-radius:16px;font-size:14px;color:var(--muted);line-height:1.7;}
+.veo-tip strong{color:#7A6858;}
+
+/* BELIEF SESSION */
+#belief{align-items:center;justify-content:center;padding:32px 24px;position:relative;min-height:100vh;text-align:center;}
+.belief-topbar{position:absolute;top:24px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;}
+.session-label{font-size:11px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;}
+.belief-content{max-width:320px;width:100%;}
+.belief-orb{width:100px;height:100px;border-radius:50%;margin:0 auto 32px;display:flex;align-items:center;justify-content:center;font-size:36px;animation:breathe 5s ease-in-out infinite;}
+.belief-phase{font-size:11px;letter-spacing:4px;color:var(--muted);margin-bottom:20px;text-transform:uppercase;}
+.belief-statement{font-size:22px;font-style:italic;font-weight:300;line-height:1.6;color:var(--warm);animation:fadeUp 0.6s ease both;min-height:90px;display:flex;align-items:center;justify-content:center;}
+.belief-instruction{font-size:14px;color:var(--muted);font-style:italic;margin-top:16px;line-height:1.7;animation:fadeUp 0.6s ease 0.1s both;}
+.belief-next-btn{margin-top:40px;border:none;border-radius:50px;padding:14px 40px;font-family:var(--font);font-size:15px;color:white;cursor:pointer;transition:transform 0.2s;}
+.belief-next-btn:active{transform:scale(0.97);}
+.belief-progress{position:absolute;bottom:24px;display:flex;gap:6px;}
+.b-dot{width:6px;height:6px;border-radius:50%;background:#DDD;transition:all 0.3s;}
+.b-dot.done{background:var(--accent);}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes floatUp{0%{transform:translateY(0) scale(1);opacity:.6}100%{transform:translateY(-180px) scale(.2);opacity:0}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,149,108,.3)}50%{box-shadow:0 0 0 14px rgba(200,149,108,0)}}
+@keyframes speakPulse{0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(1.5);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="home-eyebrow">Visualization & Belief Studio</div>
+  <h1 class="home-title">Human Connection<br><em>Visualization</em></h1>
+  <div class="home-divider"></div>
+  <p class="home-sub">Visualize connection.<br>Rewrite your beliefs.<br>Bring it to life with Veo3.</p>
+
+  <!-- AUDIO CONTROLS -->
+  <div class="audio-bar">
+    <div class="audio-bar-top">
+      <div class="audio-label">🔊 SOUND</div>
+      <button class="audio-toggle" id="audio-toggle" onclick="toggleAudio()"></button>
+    </div>
+    <div class="bgm-btns">
+      <button class="bgm-btn active" onclick="selectBGM('bowls',this)">🎵 Bowls</button>
+      <button class="bgm-btn" onclick="selectBGM('nature',this)">🌿 Nature</button>
+      <button class="bgm-btn" onclick="selectBGM('drone',this)">🌊 Drone</button>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('scenes')">Scenes</button>
+    <button class="nav-tab" onclick="showTab('beliefs')">Beliefs</button>
+  </div>
+
+  <div id="tab-scenes">
+    <div class="scene-grid" id="scene-grid"></div>
+  </div>
+  <div id="tab-beliefs" style="display:none;">
+    <div class="countdown-box">
+      <div class="countdown-label">CAMINO COUNTDOWN</div>
+      <div class="countdown-days" id="countdown-days">—</div>
+      <div class="countdown-sub">days until you walk</div>
+    </div>
+    <div class="belief-list" style="margin-top:16px;" id="belief-list"></div>
+  </div>
+
+  <div class="home-footer">✦ Everything is already here ✦</div>
+</div>
+
+<!-- VISUALIZE -->
+<div id="visualize" class="screen">
+  <div class="viz-topbar">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <button class="veo-btn" id="veo-shortcut" onclick="openVeo()">Veo3 ✦</button>
+  </div>
+  <div class="progress-dots" id="progress-dots"></div>
+  <div id="particle-container"></div>
+  <div class="viz-content">
+    <div class="breathing-circle" id="breathing-circle"></div>
+    <div id="script-display"></div>
+    <div id="viz-action"></div>
+  </div>
+  <div class="narration-status" id="narration-status" style="display:none;">
+    <div class="speaking-dots"><span></span><span></span><span></span></div>
+    <span>reading aloud...</span>
+  </div>
+  <div class="step-counter" id="step-counter"></div>
+</div>
+
+<!-- VEO3 -->
+<div id="veo3" class="screen">
+  <div class="veo-header">
+    <button class="back-btn" onclick="goHome()">← Back</button>
+    <div style="flex:1"></div>
+    <button id="vis-shortcut" onclick="openVisFromVeo()" style="font-family:var(--font);font-size:13px;cursor:pointer;border-radius:50px;padding:7px 16px;color:white;border:none;">Visualize</button>
+  </div>
+  <div class="scene-badge" id="veo-badge"></div>
+  <div class="prompt-tabs">
+    <button class="prompt-tab active" onclick="setPromptTab('scene',this)">Scene</button>
+    <button class="prompt-tab" onclick="setPromptTab('style',this)">Style</button>
+    <button class="prompt-tab" onclick="setPromptTab('full',this)">Full Prompt</button>
+  </div>
+  <div id="prompt-content"></div>
+  <div class="veo-tip">
+    <strong>How to use with Veo3</strong><br>
+    Paste the <strong>Full Prompt</strong> into Google VideoFX or Veo3 API.
+    Use <strong>Scene</strong> + <strong>Style</strong> for fine-tuned control.
+  </div>
+</div>
+
+<!-- BELIEF SESSION -->
+<div id="belief" class="screen">
+  <div class="belief-topbar">
+    <button class="back-btn" onclick="stopAll();goHome()">← Back</button>
+    <div class="session-label" id="session-label">Morning Session</div>
+  </div>
+  <div class="belief-content">
+    <div class="belief-orb" id="belief-orb"></div>
+    <div class="belief-phase" id="belief-phase">BREATHE IN</div>
+    <div class="belief-statement" id="belief-statement"></div>
+    <div class="belief-instruction" id="belief-instruction"></div>
+    <button class="belief-next-btn" id="belief-next-btn" onclick="nextBeliefStep()">Feel it →</button>
+  </div>
+  <div class="belief-progress" id="belief-progress"></div>
+</div>
+
+<script>
+// ══════════ DATA ══════════
+
+const CAMINO_DATE = new Date('2025-09-01');
+
+const beliefs = [
+  { old:"I cannot connect deeply with people", new:`I connect deeply, even in a few words.`, emoji:"🤝", color:"#C8956C", bg:"#FFF8F0" },
+  { old:"What if I fail / can't do it?", new:`I am enough, exactly as I am.`, emoji:"🌸", color:"#9B7EC8", bg:"#F8F0FF" },
+  { old:"Things might go wrong", new:`Everything unfolds perfectly, just as it is.`, emoji:"🌿", color:"#5A8A6A", bg:"#F0F8F2" },
+];
+
+const beliefSession = [
+  { phase:"SETTLE IN", statement:"Close your eyes.\nTake a slow breath.", instruction:"Feel your body relax.\nYou are safe here.", emoji:"✨" },
+  { phase:"FEEL IT", statement:"I connect deeply,\neven in a few words.", instruction:"Remember a moment when you felt truly connected.\nBring that warmth into your body now.", emoji:"🤝" },
+  { phase:"RECEIVE IT", statement:"I am enough,\nexactly as I am.", instruction:"Not when you succeed.\nNot when you perform.\nRight now. As you are.", emoji:"🌸" },
+  { phase:"TRUST IT", statement:"Everything unfolds perfectly,\njust as it is.", instruction:"The Camino. The yoga. The meditation.\nAll of it is unfolding exactly as it should.", emoji:"🌿" },
+  { phase:"SEAL IT", statement:"This is already true.\nI am living it now.", instruction:"Feel gratitude for who you already are.\nSit with this for a moment.", emoji:"💛" },
+];
+
+const scenes = [
+  { id:1, emoji:"☕", title:"Café Moment", subtitle:"A warm word born on a quiet morning", color:"#C8956C", bg:"#FFF8F0", particle:"#F4C78A",
+    script:["You push open the café door.\nThe scent of coffee wraps around you.","Your eyes meet the barista's.\nA smile rises naturally.","\"Thank you, as always.\"\nThe words come from somewhere deep.","They smile back, genuinely.\nThirty seconds of real connection.","That warmth stays with you\nall the way through the day.","💛  Gratitude"],
+    veo3:{ scene:"A soft morning in a cozy café. Warm golden light filters through fogged windows. A young woman with a gentle smile opens the door. She orders at the counter — the barista's face lights up. They exchange a few quiet words, both smiling. Shallow depth of field, natural bokeh. The steam from the coffee rises slowly.", style:"Warm cinematic handheld, golden hour tones, 16mm film grain, soft natural light, slow motion moments, ambient café sounds", duration:"8 seconds", aspect:"9:16" }},
+  { id:2, emoji:"🌿", title:"Morning Hello", subtitle:"A small miracle with a stranger", color:"#5A8A6A", bg:"#F0F8F2", particle:"#A8D4B4",
+    script:["A morning walk.\nThe air is clean and still.","Someone approaches from ahead.\nYour eyes meet.","\"Good morning.\"\nThe words come without thinking.","They smile back — a real smile.\nJust for a moment.","We are always connected.\nEverywhere, always.","💚  Gratitude"],
+    veo3:{ scene:"A quiet tree-lined street in early morning. Dappled sunlight through leaves. Two strangers pass each other on the path — one nods warmly, the other's face opens into a genuine smile. Birds in the distance. The moment feels like a small gift.", style:"Soft documentary style, cool-to-warm color grade, natural ambient sound, gentle handheld drift", duration:"8 seconds", aspect:"9:16" }},
+  { id:3, emoji:"🤗", title:"The Hug", subtitle:"Warmth that needs no words", color:"#C06080", bg:"#FFF0F4", particle:"#F4B0C8",
+    script:["Someone dear is right in front of you.\nThat alone is enough.","You open your arms.\nThey open theirs.","Warmth spreads through your whole body.\nNo words needed.","In this moment,\nyou are one.","Even when the hug ends,\nthe warmth remains.","❤️  Gratitude"],
+    veo3:{ scene:"Two people meet in a sunlit open space. They walk toward each other. The embrace is natural, unhurried. The camera circles slowly around them, soft bokeh of green leaves behind. Time seems to slow. Their faces are peaceful, eyes closed.", style:"Slow motion, warm golden tones, shallow focus, soft film grain, gentle ambient breeze sound", duration:"8 seconds", aspect:"9:16" }},
+  { id:4, emoji:"🌸", title:"Giving Directions", subtitle:"One small kindness changes the world", color:"#9B7EC8", bg:"#F8F0FF", particle:"#D4B8F0",
+    script:["Someone is staring at a map, lost.\nYou walk toward them.","\"Can I help you find something?\"\nThe words come naturally.","Their face softens with relief.\nThat shift is everything.","You explain gently.\nThey smile.","\"Thank you so much!\"\nYou carry that with you as you walk on.","💜  Gratitude"],
+    veo3:{ scene:"A busy but warm city street. A traveler looks at their phone, uncertain. Someone approaches with an open, friendly expression. They point and gesture, explaining a route. The traveler's face moves from worry to relief to joy.", style:"Natural light street photography style, warm desaturated tones, slight lens flare, candid documentary feel", duration:"8 seconds", aspect:"9:16" }},
+  { id:5, emoji:"🍽️", title:"Sharing a Meal", subtitle:"Joy found around the same table", color:"#D4922A", bg:"#FFF8EC", particle:"#F0D090",
+    script:["Food is spread across the table.\nPeople you love are seated around it.","\"Let's eat.\"\nEveryone speaks at once.","Laughter rises.\nConversation flows.","Eating, talking,\nbeing here together.","This moment\nis an irreplaceable treasure.","🧡  Gratitude"],
+    veo3:{ scene:"A warm dining table, soft candlelight or late afternoon sun through sheer curtains. Hands passing dishes. Faces lit with laughter. The camera drifts across faces, each one present and joyful.", style:"Warm intimate tones, shallow depth, gentle camera movement, soft ambient conversation sounds, golden hour interior", duration:"8 seconds", aspect:"9:16" }},
+  { id:6, emoji:"🎵", title:"Music Connection", subtitle:"Music is the universal language of the heart", color:"#3A7AB8", bg:"#F0F4FF", particle:"#A0C0F0",
+    script:["A street musician is playing.\nYou stop to listen.","Someone else stops nearby.\nNo words between you.","But you feel the same music.\nYou share the same moment.","The song ends.\nYour eyes meet.","Two strangers\nbecame friends for a moment.","💙  Gratitude"],
+    veo3:{ scene:"A street musician plays guitar in warm afternoon light. A woman stops, closes her eyes to listen. A man stops nearby. They don't speak. When the song ends, they look at each other and smile.", style:"Golden hour, soft bokeh city background, natural sound design with music in foreground, intimate and unhurried", duration:"8 seconds", aspect:"9:16" }},
+  { id:7, emoji:"🧘", title:"Yoga Connection", subtitle:"Breathing together in silence", color:"#7A8EC8", bg:"#F0F2FF", particle:"#B8C4F0",
+    script:["You unroll your mat.\nSomeone settles in beside you.","\"Let's practice together.\"\nA quiet, unspoken agreement.","The instructor's voice flows through the room.\nInhale. Exhale.","You are breathing\nthe same rhythm as the person beside you.","Without words,\nyour hearts are aligned.","The pose ends. Your eyes meet.\n\"Namaste.\"","🤍  Gratitude"],
+    veo3:{ scene:"A bright, airy yoga studio. Morning light through large windows. Two people unroll their mats side by side. They move through gentle poses in sync. Close-ups of hands on the mat, faces calm. At the end, they bow to each other.", style:"Soft natural light, clean whites and warm neutrals, slow camera moves, breath-like pacing, intimate and serene", duration:"8 seconds", aspect:"9:16" }},
+  { id:8, emoji:"🚶", title:"Camino Encounter", subtitle:"A miraculous bond born on the pilgrim path", color:"#B87840", bg:"#FFF8F0", particle:"#E8C898",
+    script:["You walk alone on the stone path.\nYour feet feel the earth beneath.","Another pilgrim is ahead.\nYou slowly catch up.","\"Buen Camino.\"\nThe words come naturally.","They turn and smile.\n\"Buen Camino!\"","You walk side by side for a while.\nFew words are needed.","The same road. The same direction.\nCompanions, just for this moment.","🌾  Gratitude"],
+    veo3:{ scene:"The Camino de Santiago. Golden wheat fields stretching to the horizon. A lone pilgrim walks a dusty stone path, scallop shell tied to the backpack. Another pilgrim catches up. They exchange a warm Buen Camino. They walk together in comfortable silence. Wide open sky, warm light.", style:"Epic landscape wide shots mixed with intimate close-ups, warm dusty tones, natural wind sound, cinematic pilgrim aesthetic", duration:"8 seconds", aspect:"9:16" }},
+];
+
+// ══════════ STATE ══════════
+let currentScene = null;
+let currentStep = 0;
+let currentPromptTab = 'scene';
+let beliefStep = 0;
+let audioOn = false;
+let currentBGM = 'bowls';
+let audioCtx = null;
+let bgmNodes = [];
+let speechSynth = window.speechSynthesis || null;
+let autoAdvanceTimer = null;
+
+// ══════════ AUDIO ENGINE ══════════
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function stopBGM() {
+  bgmNodes.forEach(n => { try { n.stop(); } catch(e){} });
+  bgmNodes = [];
+}
+
+function startBGM() {
+  stopBGM();
+  if (!audioOn) return;
+  const ctx = getAudioCtx();
+  if (currentBGM === 'bowls') playBowls(ctx);
+  else if (currentBGM === 'nature') playNature(ctx);
+  else if (currentBGM === 'drone') playDrone(ctx);
+}
+
+function playBowls(ctx) {
+  const freqs = [432, 528, 396, 639];
+  freqs.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const now = ctx.currentTime;
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0, now);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now + i * 3);
+    // repeating bowl strike envelope
+    function strike(t) {
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.06, t + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 4);
+    }
+    for (let s = 0; s < 60; s++) strike(now + i * 3 + s * 7);
+    bgmNodes.push(osc);
+  });
+}
+
+function playNature(ctx) {
+  // white noise filtered to sound like rain/forest
+  const bufSize = ctx.sampleRate * 2;
+  const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 800;
+  filter.Q.value = 0.5;
+
+  const filter2 = ctx.createBiquadFilter();
+  filter2.type = 'lowpass';
+  filter2.frequency.value = 1200;
+
+  const gain = ctx.createGain();
+  gain.gain.value = 0.12;
+
+  // gentle LFO for breeze effect
+  const lfo = ctx.createOscillator();
+  const lfoGain = ctx.createGain();
+  lfo.frequency.value = 0.15;
+  lfoGain.gain.value = 0.03;
+  lfo.connect(lfoGain);
+  lfoGain.connect(gain.gain);
+  lfo.start();
+
+  src.connect(filter);
+  filter.connect(filter2);
+  filter2.connect(gain);
+  gain.connect(ctx.destination);
+  src.start();
+
+  bgmNodes.push(src, lfo);
+}
+
+function playDrone(ctx) {
+  const baseFreqs = [40, 80, 120, 160];
+  baseFreqs.forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = i === 0 ? 'sine' : 'triangle';
+    osc.frequency.value = freq + (Math.random() * 2 - 1);
+    gain.gain.value = 0.05 / (i + 1);
+
+    // slow vibrato
+    const lfo = ctx.createOscillator();
+    const lfoG = ctx.createGain();
+    lfo.frequency.value = 0.05 + i * 0.02;
+    lfoG.gain.value = 0.3;
+    lfo.connect(lfoG);
+    lfoG.connect(osc.frequency);
+    lfo.start();
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    bgmNodes.push(osc, lfo);
+  });
+}
+
+function toggleAudio() {
+  audioOn = !audioOn;
+  const btn = document.getElementById('audio-toggle');
+  btn.classList.toggle('on', audioOn);
+  if (audioOn) {
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    startBGM();
+  } else {
+    stopBGM();
+    speechSynth.cancel();
+  }
+}
+
+function selectBGM(type, el) {
+  currentBGM = type;
+  document.querySelectorAll('.bgm-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  if (audioOn) startBGM();
+}
+
+// ══════════ SPEECH ══════════
+
+function speak(text) {
+  if (!audioOn || !speechSynth) return;
+  speechSynth.cancel();
+  // strip emoji for cleaner speech
+  const clean = text.replace(/[\u{1F300}-\u{1FFFF}]/gu, '').replace(/\n/g, ' ').trim();
+  if (!clean) return;
+  const utt = new SpeechSynthesisUtterance(clean);
+  utt.lang = 'en-US';
+  utt.rate = 0.82;
+  utt.pitch = 0.95;
+  utt.volume = 0.9;
+
+  // prefer a calm female voice
+  const voices = speechSynth.getVoices();
+  const preferred = voices.find(v => v.lang.startsWith('en') && v.name.toLowerCase().includes('samantha'))
+    || voices.find(v => v.lang.startsWith('en') && v.name.toLowerCase().includes('female'))
+    || voices.find(v => v.lang.startsWith('en'));
+  if (preferred) utt.voice = preferred;
+
+  const status = document.getElementById('narration-status');
+  if (status) status.style.display = 'flex';
+  utt.onend = () => { if (status) status.style.display = 'none'; };
+  speechSynth.speak(utt);
+}
+
+function stopAll() {
+  stopBGM();
+  if (speechSynth) speechSynth.cancel();
+  clearTimeout(autoAdvanceTimer);
+}
+
+// ══════════ INIT ══════════
+
+function init() {
+  renderSceneGrid();
+  renderBeliefList();
+  updateCountdown();
+  // preload voices
+  if (speechSynth && speechSynth.onvoiceschanged !== undefined) speechSynth.onvoiceschanged = () => speechSynth.getVoices();
+}
+
+function updateCountdown() {
+  const diff = Math.ceil((CAMINO_DATE - new Date()) / 86400000);
+  document.getElementById('countdown-days').textContent = diff > 0 ? diff : '🌾';
+}
+
+function renderSceneGrid() {
+  document.getElementById('scene-grid').innerHTML = scenes.map((s,i) => `
+    <div class="scene-card" style="background:${s.bg};animation-delay:${i*.06}s">
+      <div class="scene-emoji">${s.emoji}</div>
+      <div class="scene-title">${s.title}</div>
+      <div class="scene-sub">${s.subtitle}</div>
+      <div class="scene-btns">
+        <button class="btn-vis" onclick="startVisualize(${s.id})" style="background:${s.color};color:white;">Visualize</button>
+        <button class="btn-veo" onclick="startVeo(${s.id})" style="background:white;color:${s.color};border:1.5px solid ${s.color};">Veo3 ✦</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderBeliefList() {
+  document.getElementById('belief-list').innerHTML = beliefs.map((b,i) => `
+    <div class="belief-card" style="animation-delay:${i*.08}s">
+      <div class="belief-old">${b.old}</div>
+      <div class="belief-arrow">↓</div>
+      <div class="belief-new" style="color:${b.color}">${b.emoji}  "${b.new}"</div>
+      <button class="belief-session-btn" onclick="startBeliefSession()"
+        style="border-color:${b.color};color:${b.color};"
+        onmouseover="this.style.background='${b.color}';this.style.color='white';"
+        onmouseout="this.style.background='transparent';this.style.color='${b.color}';">
+        Start Belief Session
+      </button>
+    </div>`).join('');
+}
+
+// ══════════ NAV ══════════
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() { stopAll(); showScreen('home'); }
+
+function showTab(tab) {
+  document.getElementById('tab-scenes').style.display = tab==='scenes' ? 'block' : 'none';
+  document.getElementById('tab-beliefs').style.display = tab==='beliefs' ? 'block' : 'none';
+  document.querySelectorAll('.nav-tab').forEach((t,i) => {
+    t.classList.toggle('active', (i===0&&tab==='scenes')||(i===1&&tab==='beliefs'));
+  });
+}
+
+// ══════════ VISUALIZE ══════════
+
+function startVisualize(id) {
+  currentScene = scenes.find(s => s.id===id);
+  currentStep = 0;
+  document.getElementById('visualize').style.background = currentScene.bg;
+  const veoBtn = document.getElementById('veo-shortcut');
+  veoBtn.style.background = 'white';
+  veoBtn.style.color = currentScene.color;
+  veoBtn.style.border = `1.5px solid ${currentScene.color}`;
+  document.getElementById('particle-container').innerHTML =
+    Array.from({length:7},(_,i)=>`<div class="particle" style="left:${12+i*12}%;background:${currentScene.particle};animation-delay:${i*.5}s;"></div>`).join('');
+  renderViz();
+  showScreen('visualize');
+  startBGM();
+  setTimeout(() => speak(currentScene.script[0]), 600);
+}
+
+function renderViz() {
+  const s = currentScene;
+  const isLast = currentStep === s.script.length-1;
+
+  document.getElementById('breathing-circle').textContent = s.emoji;
+  document.getElementById('breathing-circle').style.background = `radial-gradient(circle,${s.particle}99,${s.color}44)`;
+
+  document.getElementById('progress-dots').innerHTML = s.script.map((_,i)=>`
+    <div class="dot" style="width:${i===currentStep?'18px':'5px'};background:${i<=currentStep?s.color:'#DDD'}"></div>`).join('');
+
+  const display = document.getElementById('script-display');
+  display.innerHTML = isLast
+    ? `<div class="script-gratitude" style="color:${s.color}">${s.script[currentStep]}</div>`
+    : `<div class="script-text">${s.script[currentStep].replace(/\n/g,'<br>')}</div>`;
+
+  document.getElementById('viz-action').innerHTML = isLast
+    ? `<div class="finish-label">Sit with this feeling.</div>
+       <button class="another-btn" onclick="stopAll();goHome()" style="background:${s.color}">Another Scene</button>`
+    : `<button class="next-btn" onclick="nextVizStep()" style="background:${s.color}">Next →</button>`;
+
+  document.getElementById('step-counter').textContent = `${currentStep+1} / ${s.script.length}`;
+}
+
+function nextVizStep() {
+  if (currentStep < currentScene.script.length-1) {
+    currentStep++;
+    renderViz();
+    speak(currentScene.script[currentStep]);
+  }
+}
+
+function openVeo() { startVeo(currentScene.id); }
+
+// ══════════ VEO3 ══════════
+
+function startVeo(id) {
+  currentScene = scenes.find(s=>s.id===id);
+  currentPromptTab = 'scene';
+  document.getElementById('veo-badge').innerHTML = `
+    <div class="badge-emoji">${currentScene.emoji}</div>
+    <div><div class="badge-title">${currentScene.title}</div>
+    <div class="badge-sub">${currentScene.subtitle}</div></div>`;
+  document.getElementById('veo-badge').style.background = currentScene.bg;
+  document.getElementById('vis-shortcut').style.background = currentScene.color;
+  document.querySelectorAll('.prompt-tab').forEach((t,i)=>{
+    t.classList.toggle('active',i===0);
+    t.style.background = i===0 ? currentScene.color : 'white';
+    t.style.color = i===0 ? 'white' : '#9A8878';
+    t.style.borderColor = i===0 ? currentScene.color : '#E0D8D0';
+  });
+  renderPromptContent();
+  showScreen('veo3');
+}
+
+function setPromptTab(tab,el) {
+  currentPromptTab = tab;
+  document.querySelectorAll('.prompt-tab').forEach(t=>{
+    t.classList.remove('active');
+    t.style.background='white'; t.style.color='#9A8878'; t.style.borderColor='#E0D8D0';
+  });
+  el.classList.add('active');
+  el.style.background=currentScene.color; el.style.color='white'; el.style.borderColor=currentScene.color;
+  renderPromptContent();
+}
+
+function renderPromptContent() {
+  const v = currentScene.veo3;
+  const full = `SCENE DESCRIPTION:\n${v.scene}\n\nSTYLE & CINEMATOGRAPHY:\n${v.style}\n\nDURATION: ${v.duration}\nASPECT RATIO: ${v.aspect}`;
+  const c=currentScene.color, bg=currentScene.bg;
+  const el=document.getElementById('prompt-content');
+  if (currentPromptTab==='scene') {
+    el.innerHTML = pBlock('SCENE DESCRIPTION',v.scene,'sc',c,bg);
+  } else if (currentPromptTab==='style') {
+    el.innerHTML = pBlock('STYLE & CINEMATOGRAPHY',v.style,'st',c,bg)+`
+      <div class="meta-row">
+        <div class="meta-box" style="background:${bg}"><div class="meta-label">DURATION</div><div class="meta-val">${v.duration}</div></div>
+        <div class="meta-box" style="background:${bg}"><div class="meta-label">ASPECT RATIO</div><div class="meta-val">${v.aspect}</div></div>
+      </div>`;
+  } else {
+    el.innerHTML = pBlock('COMPLETE VEO3 PROMPT',full,'fu',c,bg,true);
+  }
+}
+
+function pBlock(label,text,id,color,bg,large) {
+  const escaped = text.replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$/g,'\\$');
+  return `<div class="prompt-block" style="background:${bg}">
+    <div class="prompt-block-header">
+      <div class="prompt-label">${label}</div>
+      <button class="copy-btn" id="cb-${id}" onclick="doCopy('cb-${id}',\`${escaped}\`)"
+        style="border:1.5px solid ${color};color:${color};background:white;">📋 Copy</button>
+    </div>
+    <div class="prompt-text" style="font-size:${large?'14px':'15px'}">${text}</div>
+  </div>`;
+}
+
+function doCopy(id,text) {
+  navigator.clipboard.writeText(text).catch(()=>{});
+  const btn=document.getElementById(id);
+  if(!btn) return;
+  const orig=btn.innerHTML;
+  btn.textContent='✓ Copied!';
+  btn.style.background=currentScene.color; btn.style.color='white';
+  setTimeout(()=>{ btn.innerHTML=orig; btn.style.background='white'; btn.style.color=currentScene.color; },2000);
+}
+
+function openVisFromVeo() { startVisualize(currentScene.id); }
+
+// ══════════ BELIEF SESSION ══════════
+
+function startBeliefSession() {
+  beliefStep = 0;
+  const h = new Date().getHours();
+  document.getElementById('session-label').textContent =
+    h<12 ? 'Morning Session' : h<17 ? 'Afternoon Session' : 'Evening Session';
+  renderBeliefStep();
+  showScreen('belief');
+  startBGM();
+  setTimeout(()=>speakBelief(),800);
+}
+
+function renderBeliefStep() {
+  const step = beliefSession[beliefStep];
+  const isLast = beliefStep===beliefSession.length-1;
+  document.getElementById('belief-orb').textContent = step.emoji;
+  document.getElementById('belief-orb').style.background = 'radial-gradient(circle,#F4C78A99,#C8956C44)';
+  document.getElementById('belief-phase').textContent = step.phase;
+  document.getElementById('belief-statement').innerHTML = step.statement.replace(/\n/g,'<br>');
+  document.getElementById('belief-instruction').innerHTML = step.instruction.replace(/\n/g,'<br>');
+  const btn=document.getElementById('belief-next-btn');
+  btn.textContent = isLast ? 'Complete ✦' : 'Feel it →';
+  btn.style.background = '#C8956C';
+  document.getElementById('belief-progress').innerHTML =
+    beliefSession.map((_,i)=>`<div class="b-dot${i<=beliefStep?' done':''}" style="${i<=beliefStep?'background:#C8956C':''}"></div>`).join('');
+}
+
+function speakBelief() {
+  const step = beliefSession[beliefStep];
+  const text = step.statement.replace(/\n/g,' ') + '. ' + step.instruction.replace(/\n/g,' ');
+  speak(text);
+}
+
+function nextBeliefStep() {
+  if (speechSynth) speechSynth.cancel();
+  if (beliefStep<beliefSession.length-1) {
+    beliefStep++;
+    renderBeliefStep();
+    setTimeout(()=>speakBelief(),400);
+  } else {
+    stopAll();
+    goHome();
+  }
+}
+
+// ══════════ START ══════════
+init();
+</script>
+</body>
+</html>
